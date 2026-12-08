@@ -1,7 +1,12 @@
 import { View, Text } from "react-native";
-import { Link } from "expo-router";
+import { Link, Redirect } from "expo-router";
+import { useAuth } from "@clerk/expo";
 
-const onBoarding = () => {
+const Onboarding = () => {
+  const { isLoaded, isSignedIn } = useAuth();
+  if (!isLoaded) return null;
+  if (!isSignedIn) return <Redirect href="/(auth)/sign-in" />;
+
   return (
     <View className="flex-1 items-center justify-center bg-background">
       <Text className="text-xl font-bold text-success">I use Arch, btw!</Text>
@@ -13,4 +18,4 @@ const onBoarding = () => {
   );
 };
 
-export default onBoarding;
+export default Onboarding;

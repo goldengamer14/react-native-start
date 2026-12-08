@@ -40,6 +40,10 @@ icons are stored under [`assets/`](../assets/), primarily in `images/`,
 The design uses a warm cream background, navy primary color, coral accent, and
 rounded cards. Subscription examples can supply their own card colors.
 
+The custom auth screens use the same palette, Plus Jakarta Sans fonts, rounded
+cards, and reusable NativeWind classes in `global.css`. Their shared layout and
+form elements live in [`components/auth/AuthUI.tsx`](../components/auth/AuthUI.tsx).
+
 ## Formatting defaults
 
 - Currency formatting uses `en-US` locale and defaults to `INR` if no currency

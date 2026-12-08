@@ -4,8 +4,6 @@ import {
   View,
   Image,
   FlatList,
-  ScrollView,
-  useWindowDimensions,
 } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 import { styled } from "nativewind";
@@ -14,7 +12,6 @@ import images from "@/constants/images";
 import {
   HOME_BALANCE,
   HOME_SUBSCRIPTIONS,
-  HOME_USER,
   UPCOMING_SUBSCRIPTIONS,
 } from "@/constants/data";
 import { icons } from "@/constants/icons";
@@ -23,14 +20,19 @@ import dayjs from "dayjs";
 import ListHeading from "@/components/ListHeading";
 import UpcomingSubscriptionCard from "@/components/UpcomingSubscriptionCard";
 import SubscriptionCard from "@/components/SubscriptionCard";
+import { useUser } from "@clerk/expo";
 
 export const SafeAreaView = styled(RNSafeAreaView);
 
 export default function App() {
-  const { height: windowHeight } = useWindowDimensions();
+  const { user } = useUser();
   const [expandedSubscriptionId, setExpandedSubscriptionId] = useState<
     string | null
   >(null);
+  const profileName =
+    user?.fullName?.trim() ||
+    user?.primaryEmailAddress?.emailAddress ||
+    "Your account";
   return (
     <SafeAreaView className="p-5 flex-1 bg-background">
       <FlatList
@@ -38,8 +40,14 @@ export default function App() {
           <>
             <View className="home-header">
               <View className="home-user">
-                <Image source={images.avatar} className="home-avatar" />
-                <Text className="home-user-name">{HOME_USER.name}</Text>
+                <Image
+                  source={user?.imageUrl ? { uri: user.imageUrl } : images.avatar}
+                  className="home-avatar"
+                  accessibilityLabel={`${profileName}'s profile photo`}
+                />
+                <Text className="home-user-name" numberOfLines={1}>
+                  {profileName}
+                </Text>
                 <Image source={icons.add} className="home-add-icon" />
               </View>
             </View>

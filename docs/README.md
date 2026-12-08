@@ -19,6 +19,10 @@ For a concise setup guide and project summary, start with the root
 - [Development](./development.md) — setup, run commands, configuration, and
   validation notes.
 
+Clerk email/password authentication is covered in [Screens and
+features](./screens-and-features.md), with provider and route protection in
+[Architecture](./architecture.md) and key setup in [Development](./development.md).
+
 ## Keeping these docs current
 
 Describe behavior that exists in the code as **Implemented**. Label the

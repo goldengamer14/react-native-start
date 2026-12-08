@@ -4,9 +4,8 @@ An Expo and React Native application prototype for helping users track
 subscriptions, their statuses and renewal dates, overall costs, and current
 plans.
 
-The current app is a UI prototype backed by typed, hardcoded sample data. It is
-not yet connected to an account, backend, payment provider, or persistent
-storage.
+The app uses typed sample data and Clerk for email/password authentication.
+Subscriptions are not connected to user accounts or persistent storage.
 
 ## What is implemented
 
@@ -17,12 +16,18 @@ storage.
 - Expandable subscription cards with plan, payment, status, and date details.
 - A custom tab bar for Home, Subscriptions, Insights, and Settings.
 - Root launch redirects to the Home tab.
+- Clerk sign-up with email-code verification, completion of required profile
+  details, and session activation, password sign-in and recovery,
+  MFA/device-trust verification, forced password-reset handling, secure session
+  caching, and sign-out.
+- Auth guards protect the tab navigator and app detail routes.
 - Expo splash-screen handling that keeps the splash visible until custom fonts
   are loaded, then falls back to system fonts if loading fails.
 - Shared currency, date, and status formatting helpers.
 
-The Subscriptions tab, authentication screens, Insights, Settings, onboarding,
-and subscription detail route are currently placeholders or examples. See
+The Subscriptions tab, Insights, onboarding, and subscription detail route are
+still placeholders or examples; Settings now includes account details and
+sign-out. See
 [Current limitations](#current-limitations) and the [project documentation](./docs/README.md)
 for details.
 
@@ -35,6 +40,10 @@ for details.
 - Day.js for date formatting
 
 ## Getting started
+
+Copy `.env.example` to `.env` and set the Clerk publishable key from your Clerk
+Dashboard. Enable email sign-up, password sign-in, and email verification codes
+in the Clerk instance. Never put a Clerk secret key in the client app.
 
 Install dependencies and start the Expo development server:
 
@@ -52,9 +61,9 @@ npm run web
 ```
 
 Additional package scripts include `npm run start-clear` to clear the Expo
-cache and `npm run lint` to invoke Expo lint. Lint setup is not currently
-committed; see [Development notes](./docs/development.md#validation-notes)
-before running it. There is no test runner configured in this repository.
+cache and `npm run lint` to invoke Expo lint. See
+[Development notes](./docs/development.md#validation-notes) for validation
+details. There is no test runner configured in this repository.
 
 ## Project structure
 
@@ -73,9 +82,11 @@ example/            Separate Expo starter example; not part of the app docs
 - Subscription data and the displayed balance are sample constants; the balance
   is not calculated from the subscription list.
 - Changes are not persisted between launches.
-- Authentication, live subscription synchronization, and payment management
-  are not implemented.
-- Insights and Settings are placeholder screens.
+- Subscription data remains sample content and is not associated with the
+  signed-in user or persisted. Live synchronization and payment management are
+  not implemented.
+- Social sign-in and account profile management are not implemented.
+- Insights is a placeholder screen.
 - The subscription detail route currently displays its route ID rather than
   loading a subscription record.
 

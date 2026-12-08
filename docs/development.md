@@ -7,6 +7,10 @@ versions in `package.json` are Expo `~58.0.26`, Expo Router `~58.0.32`, React
 Native `0.88.1`, React `19.3.0`, and TypeScript `~6.0.3`. Styling uses NativeWind
 `5.0.0-rc.0` and Tailwind CSS `4.1.12`.
 
+Clerk authentication uses `@clerk/expo` and `expo-secure-store`; installed
+versions are listed in the package manifest and lockfile. Use Node.js 20.9.0 or
+newer for current Clerk tooling and SDKs.
+
 ## Setup and run
 
 From the repository root:
@@ -15,6 +19,16 @@ From the repository root:
 npm install
 npm run start
 ```
+
+Set `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` in a local `.env` file before starting.
+The `.env.example` file contains a placeholder. Configure the Clerk Dashboard
+to allow email sign-up, password sign-in, and email verification codes. If the
+instance requires additional profile fields, sign-up collects supported name,
+username, phone, and terms acceptance fields after email verification, then
+verifies the phone if required before activating the session. Only a
+publishable key belongs in the client; never expose `CLERK_SECRET_KEY` through
+an Expo public environment variable. SecureStore encrypts the cached session
+token on device.
 
 Available package scripts are:
 
@@ -35,14 +49,15 @@ present in the tracked project.
 ## Configuration
 
 - [`app.json`](../app.json) configures Expo Router, font and splash plugins,
-  portrait orientation, app icons, typed routes, and web output.
+  Clerk and SecureStore plugins, portrait orientation, app icons, typed routes,
+  and web output.
 - [`src/app/_layout.tsx`](../src/app/_layout.tsx) prevents the splash screen
   from hiding automatically and dismisses it after custom fonts have loaded.
   If custom font loading fails, the error is logged and the app continues with
   system font fallbacks rather than remaining on the splash screen.
 - [`tsconfig.json`](../tsconfig.json) enables strict TypeScript and the `@/*`
   root alias. Its include patterns cover TypeScript files throughout the
-  repository, including `example/`.
+  repository. The separate `example/` tree is excluded from the app typecheck.
 - [`metro.config.js`](../metro.config.js), [`postcss.config.mjs`](../postcss.config.mjs),
   and [`global.css`](../global.css) support NativeWind and Tailwind styling.
 - Generated `.expo/`, `ios/`, and `android/` output is ignored by Git.
@@ -50,10 +65,9 @@ present in the tracked project.
 ## Validation notes
 
 There is no test script or test runner configured in `package.json`.
-`npm run lint` invokes Expo's lint setup, but this repository snapshot has no
-tracked ESLint configuration or ESLint dependencies; running the command may
-prompt to configure/install them.
+`eslint.config.js` and the Expo ESLint dependencies configure linting. If the
+Expo lint wrapper reports a CLI compatibility error, run `npx eslint` on the
+changed files and report the wrapper issue separately.
 
-Because the TypeScript include patterns also include `example/`, a project-wide
-`npx tsc --noEmit` checks that separate tree as well as the app documented
-here. Keep that in mind when interpreting diagnostics for this project.
+The TypeScript configuration excludes the separate ignored `example/` starter
+tree, so `npx tsc --noEmit` checks this app.

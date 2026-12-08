@@ -8,10 +8,10 @@ directory.
 
 | Path | Responsibility |
 | --- | --- |
-| [`src/app/_layout.tsx`](../src/app/_layout.tsx) | Root stack, global stylesheet, custom font loading, and splash-screen visibility |
+| [`src/app/_layout.tsx`](../src/app/_layout.tsx) | Clerk provider with secure token cache, root stack, global stylesheet, custom font loading, and splash-screen visibility |
 | [`src/app/index.tsx`](../src/app/index.tsx) | Redirects the root URL to the Home tab |
-| [`src/app/(auth)/`](<../src/app/(auth)/>) | Sign-in and sign-up route group |
-| [`src/app/(tabs)/`](<../src/app/(tabs)/>) | Main tab navigator and its four screens |
+| [`src/app/(auth)/`](<../src/app/(auth)/>) | Sign-in and sign-up route group, redirecting active sessions to the app |
+| [`src/app/(tabs)/`](<../src/app/(tabs)/>) | Protected tab navigator and its four screens |
 | [`src/app/onboarding.tsx`](../src/app/onboarding.tsx) | Onboarding placeholder route |
 | [`src/app/subscriptions/`](../src/app/subscriptions/) | Dynamic subscription detail route |
 | [`components/`](../components/) | Reusable subscription cards and list heading |
@@ -21,10 +21,14 @@ directory.
 
 ## Navigation
 
-The root layout provides a stack navigator with headers hidden. The `(tabs)`
-route group defines Home, Subscriptions, Insights, and Settings. A separate
-dynamic route at `src/app/subscriptions/[id].tsx` displays a subscription ID.
-The `(auth)` route group contains sign-in and sign-up screens.
+The root layout wraps the stack in Clerk's `ClerkProvider` and uses the Expo
+SecureStore token cache to persist sessions securely. The `(tabs)` route group
+checks auth state before showing Home, Subscriptions, Insights, and Settings. A
+separate dynamic route at `src/app/subscriptions/[id].tsx` also requires an
+active session before displaying a subscription ID.
+The `(auth)` route group contains custom email/password sign-in and sign-up,
+email verification and remaining profile requirements, MFA/device-trust verification, and email-code password
+recovery. Forms use shared branded NativeWind components outside `src/app/`.
 
 The route groups organize screens without adding the group names to their
 visible URLs. Tab names and icons are configured in
@@ -44,7 +48,8 @@ layout prevents automatic splash dismissal and hides the splash after fonts are
 loaded. If loading fails, it reports the font error, hides the splash, and
 continues with system font fallbacks so the app does not remain on the splash.
 
-Sample screen content is provided by constants rather than a data service or
+Clerk owns authentication state and session management. Sample subscription
+screen content is still provided by constants rather than a data service or
 global state store.
 
 Global subscription and navigation types are declared in
@@ -53,8 +58,8 @@ service layer in the current implementation.
 
 ## App configuration
 
-[`app.json`](../app.json) configures Expo Router, splash screen, fonts, portrait
-orientation, typed routes, and the React Compiler experiment. The web output is
+[`app.json`](../app.json) configures Expo Router, Clerk and SecureStore plugins,
+splash screen, fonts, portrait orientation, typed routes, and the React Compiler experiment. The web output is
 configured as `server`. Native platform project folders are generated rather
 than tracked in this repository.
 

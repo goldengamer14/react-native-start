@@ -1,24 +1,28 @@
-import { ImageSource, View } from "react-native";
-import { Tabs } from "expo-router";
+import { useAuth } from "@clerk/expo";
+import { Redirect, Tabs } from "expo-router";
+import { Image, type ImageSource, View } from "react-native";
 import { tabs } from "@/constants/data";
-import clsx from "clsx";
-import { Image } from "react-native";
+import { clsx } from "clsx";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, components } from "@/constants/theme";
 
 const tabBar = components.tabBar;
 
-const TabLayout = () => {
+export default function TabLayout() {
+  const { isLoaded, isSignedIn } = useAuth();
   const insets = useSafeAreaInsets();
-  const TabIcon = ({ focused, icon }: TabIconProps) => {
-    return (
-      <View className="tabs-icon">
-        <View className={clsx("tabs-pill", focused && "tabs-active")}>
-          <Image source={icon as ImageSource} className="tabs-glyph" />
-        </View>
+
+  if (!isLoaded) return null;
+  if (!isSignedIn) return <Redirect href="/(auth)/sign-in" />;
+
+  const TabIcon = ({ focused, icon }: TabIconProps) => (
+    <View className="tabs-icon">
+      <View className={clsx("tabs-pill", focused && "tabs-active")}>
+        <Image source={icon as ImageSource} className="tabs-glyph" />
       </View>
-    );
-  };
+    </View>
+  );
+
   return (
     <Tabs
       screenOptions={{
@@ -58,6 +62,4 @@ const TabLayout = () => {
       ))}
     </Tabs>
   );
-};
-
-export default TabLayout;
+}
